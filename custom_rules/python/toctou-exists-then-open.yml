@@ -1,0 +1,18 @@
+# The classic two-step race: check that a path exists, then open it. Between the
+# two lines an attacker (or another process) can swap the file. Match an open()
+# on a path that was previously guarded by os.path.exists() on the same path.
+id: python-toctou-exists-then-open
+language: python
+severity: warning
+message: >-
+  TOCTOU race (CWE-367): os.path.exists() then open() on the same path is a
+  check-then-use race. Drop the exists() check and open() directly inside
+  try/except FileNotFoundError, or create exclusively with open(path, "x").
+note: >-
+  Boss-editable rule. The $PATH metavariable must match in both the check and the
+  open for this to fire.
+rule:
+  pattern: open($PATH, $$$REST)
+  follows:
+    pattern: os.path.exists($PATH)
+    stopBy: end
