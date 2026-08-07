@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from app import __version__
-from app.routers import files, health, orders
+from app.routers import admin, files, health, orders
 
 
 def create_app() -> FastAPI:
@@ -13,6 +13,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(orders.router)
     app.include_router(files.router)
+    app.include_router(admin.router)
     return app
 
 
