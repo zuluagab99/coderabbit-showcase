@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# ─────────────────────────────────────────────────────────────────────────────
+#  CodeRabbit configuration — the "review policy" for this repo.
+#
+#  This file is meant to be EDITED BY THE TEAM LEAD. It does not replace human
+#  reviewers; it tells the AI reviewer what WE care about so humans can spend
+#  their attention on judgement calls instead of catching the same class of bug
+#  by hand every time.
+#
+#  Two kinds of rules live here:
+#    1. path_instructions  → natural-language rules, per file glob (edit freely).
+#    2. tools.ast-grep     → deterministic structural rules in ./custom_rules
+#                            (edit when you want a guaranteed, non-negotiable catch).
+#
+#  Anyone can propose a change to this file via PR — which is itself reviewed.
+# ─────────────────────────────────────────────────────────────────────────────
+
+language: "en-US"
+tone_instructions: >
+  Be direct and concise. Explain the risk and suggest a concrete fix. You are a
+  second set of eyes for the human reviewer, not the final approver.
+
+reviews:
+  # "assertive" surfaces more issues (good while the team builds trust in it).
+  # Switch to "chill" once the signal is dialed in and you want less noise.
+  profile: "assertive"
+
+  # Don't hard-block merges on the bot's opinion — humans still approve.
+  # Flip to true if you want CodeRabbit's "request changes" to gate the PR.
+  request_changes_workflow: false
+
+  high_level_summary: true
+  review_status: true
+  poem: false
+  collapse_walkthrough: false
+  sequence_diagrams: true
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true   # re-review each new push to the PR
+    drafts: false                   # skip draft PRs
+    # By default CodeRabbit only auto-reviews PRs into the default branch.
+    # We also want reviews on PRs targeting these bases (regex allowed).
+    base_branches:
+      - "test"
+      - "main"
+      - "demo/.*"
+
+  # ── Auto-labels: make "this needs a careful human" visible at a glance ──────
+  labeling_instructions:
+    - label: "human review"
+      instructions: >
+        Apply when the PR changes anything under app/integrations/**, touches
+        authentication, money movement, file path handling, or subprocess/shell
+        execution. These carry outsized blast radius and must get a senior human
+        review, not just the bot.
+    - label: "security"
+      instructions: >
+        Apply when the PR changes security-sensitive logic: auth, secrets,
+        crypto, deserialization, file/path handling, or SQL construction.
+    - label: "third-party-integration"
+      instructions: >
+        Apply when the PR adds or changes a call to an external service/SDK
+        (payment, email, storage, auth providers, webhooks).
+
+  # ── Per-path review rules — the heart of the policy. Edit these. ────────────
+  # Each entry is: which files it applies to (glob) + what to check (plain English).
+  path_instructions:
+    - path: "**/*.py"
+      instructions: >
+        TOCTOU / race conditions (CWE-367): FLAG any place that checks a
+        resource and then uses it in a separate step — e.g. os.path.exists(),
+        os.access(), or a "get then update" without a lock/transaction, followed
+        by open()/write/delete on the same target. Prefer atomic operations:
+        open() with mode "x"/"r" inside try/except, tempfile + os.replace(),
+        SELECT ... FOR UPDATE, or a database unique constraint. Also flag: use of
+        assert for runtime validation, bare except, and secrets/tokens in logs.
+
+    - path: "app/integrations/**"
+      instructions: >
+        HIGH-ATTENTION third-party integration code. Review harder and slower.
+        Require: an explicit network timeout on every outbound call; retries that
+        are idempotent (idempotency keys for anything that moves money); no auth
+        tokens, card numbers, or PII in logs or error messages; typed/narrow
+        return values (never hand a raw response dict back to callers); and clear
+        handling of 4xx vs 5xx vs network failure. If any of these is missing,
+        say so explicitly and recommend a human sign-off before merge.
+
+    - path: "app/routers/**"
+      instructions: >
+        API surface. Check that every path/query/body input is validated by a
+        Pydantic model or explicit guard, that errors return the right status
+        code (no leaking stack traces), and that user-supplied file names or IDs
+        are never used to build filesystem or SQL paths directly.
+
+    - path: "tests/**"
+      instructions: >
+        Encourage tests that cover the failure path, not just the happy path —
+        especially the TOCTOU and integration-failure cases. Do not nitpick
+        style in tests.
+
+  # ── Keep noise down: don't review generated / vendored / lock files ─────────
+  path_filters:
+    - "!**/*.lock"
+    - "!**/_uploads/**"
+    - "!**/.venv/**"
+
+  tools:
+    # Deterministic linters CodeRabbit runs and folds into its review.
+    ruff:
+      enabled: true
+
+    # Structural, guaranteed-catch rules. See ./custom_rules/**.
+    # essential_rules keeps CodeRabbit's built-in security pack on too.
+    ast-grep:
+      essential_rules: true
+      rule_dirs:
+        - "custom_rules"
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  # Let CodeRabbit learn from how this team reviews, scoped to this repo.
+  learnings:
+    scope: "auto"
+  # Load prose coding standards so the bot reviews against them.
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "docs/review-guidelines.md"
+      - "**/CLAUDE.md"
