@@ -1,0 +1,11 @@
+# tempfile.mktemp() only returns a NAME — there is a race between getting the
+# name and creating the file (CWE-377). Use NamedTemporaryFile / mkstemp instead.
+id: python-insecure-mktemp
+language: python
+severity: error
+message: >-
+  Insecure temp file (CWE-377): tempfile.mktemp() is racy by design. Use
+  tempfile.NamedTemporaryFile() or tempfile.mkstemp(), which create the file
+  atomically.
+rule:
+  pattern: tempfile.mktemp($$$ARGS)

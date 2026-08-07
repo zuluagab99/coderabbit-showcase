@@ -1,0 +1,13 @@
+# A guaranteed catch (not just an AI hunch): os.access() is the textbook TOCTOU
+# smell (CWE-367). Whatever it reports can be invalidated before you act on it.
+id: python-toctou-os-access
+language: python
+severity: warning
+message: >-
+  TOCTOU race (CWE-367): os.access() checks a permission that can change before
+  you use the file. Don't check-then-act — just attempt the operation (open in a
+  try/except) and handle the failure.
+note: >-
+  Boss-editable rule. To relax, delete this file or lower `severity` to `hint`.
+rule:
+  pattern: os.access($$$ARGS)
