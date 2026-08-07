@@ -49,7 +49,7 @@ reviews:
 
   # ── Auto-labels: make "this needs a careful human" visible at a glance ──────
   labeling_instructions:
-    - label: "needs-careful-review"
+    - label: "human review"
       instructions: >
         Apply when the PR changes anything under app/integrations/**, touches
         authentication, money movement, file path handling, or subprocess/shell
