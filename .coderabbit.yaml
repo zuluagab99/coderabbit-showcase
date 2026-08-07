@@ -40,6 +40,12 @@ reviews:
     enabled: true
     auto_incremental_review: true   # re-review each new push to the PR
     drafts: false                   # skip draft PRs
+    # By default CodeRabbit only auto-reviews PRs into the default branch.
+    # We also want reviews on PRs targeting these bases (regex allowed).
+    base_branches:
+      - "test"
+      - "main"
+      - "demo/.*"
 
   # ── Auto-labels: make "this needs a careful human" visible at a glance ──────
   labeling_instructions:
