@@ -30,6 +30,13 @@ class ChargeResult:
 
 class PaymentGateway:
     def __init__(self, settings: Settings, client: httpx.AsyncClient | None = None) -> None:
+        """
+        Initialize the payment gateway with configuration and an optional HTTP client.
+        
+        Parameters:
+            settings (Settings): Payment API configuration.
+            client (httpx.AsyncClient | None): Optional HTTP client to use.
+        """
         self._settings = settings
         self._client = client or httpx.AsyncClient(
             base_url=settings.payment_api_base,
@@ -37,11 +44,22 @@ class PaymentGateway:
         )
 
     async def charge(self, *, amount: Decimal, currency: str, idempotency_key: str) -> ChargeResult:
-        """Charge the customer.
-
-        ``idempotency_key`` makes retries safe: the gateway will not double-charge
-        if we resend the same key, which matters because network calls can fail
-        after the charge already succeeded.
+        """
+        Charge a customer through the payment gateway.
+        
+        The idempotency key allows safe retries without creating duplicate charges.
+        
+        Parameters:
+            amount (Decimal): Amount to charge.
+            currency (str): Currency of the charge.
+            idempotency_key (str): Key used to identify retries of the same charge.
+        
+        Returns:
+            ChargeResult: Provider charge ID and payment status.
+        
+        Raises:
+            PaymentError: If the gateway token is missing, unreachable, returns a
+                server error, or declines the payment.
         """
 
         if not self._settings.payment_api_token:
@@ -68,4 +86,5 @@ class PaymentGateway:
         return ChargeResult(provider_id=body["id"], status=body.get("status", "failed"))
 
     async def aclose(self) -> None:
+        """Close the underlying HTTP client."""
         await self._client.aclose()

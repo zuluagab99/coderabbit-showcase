@@ -20,6 +20,19 @@ async def upload_receipt(
     file: UploadFile,
     settings: Settings = Depends(get_settings),
 ) -> dict[str, str]:
+    """
+    Save an uploaded receipt under the specified name.
+    
+    Parameters:
+    	name (str): The receipt filename.
+    	file (UploadFile): The uploaded receipt file.
+    
+    Returns:
+    	dict[str, str]: A mapping containing the saved receipt name.
+    
+    Raises:
+    	HTTPException: With status 400 for an invalid filename or 409 if a receipt with the same name already exists.
+    """
     try:
         save_bytes(settings.upload_dir, name, await file.read())
     except UnsafePathError:
@@ -34,6 +47,18 @@ async def download_receipt(
     name: str,
     settings: Settings = Depends(get_settings),
 ) -> Response:
+    """
+    Download a stored receipt by name.
+    
+    Parameters:
+        name (str): The receipt file name.
+    
+    Returns:
+        Response: The receipt contents as an octet-stream response.
+    
+    Raises:
+        HTTPException: With status 400 for an invalid file name or 404 when the receipt is missing.
+    """
     try:
         data = read_bytes(settings.upload_dir, name)
     except UnsafePathError:

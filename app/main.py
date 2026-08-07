@@ -9,6 +9,12 @@ from app.routers import files, health, orders
 
 
 def create_app() -> FastAPI:
+    """
+    Create and configure the Order Service FastAPI application.
+    
+    Returns:
+    	FastAPI: The configured application instance.
+    """
     app = FastAPI(title="Order Service", version=__version__)
     app.include_router(health.router)
     app.include_router(orders.router)

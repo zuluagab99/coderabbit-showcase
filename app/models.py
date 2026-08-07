@@ -22,6 +22,9 @@ class OrderCreate(BaseModel):
     @field_validator("currency")
     @classmethod
     def _upper(cls, value: str) -> str:
+        """
+        Convert a currency value to uppercase.
+        """
         return value.upper()
 
 

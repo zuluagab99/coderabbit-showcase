@@ -17,6 +17,15 @@ _ORDERS: dict[str, Order] = {}
 
 
 def get_gateway(settings: Settings = Depends(get_settings)) -> PaymentGateway:
+    """
+    Create a payment gateway configured with the application settings.
+    
+    Parameters:
+    	settings (Settings): Application settings used to configure the gateway.
+    
+    Returns:
+    	PaymentGateway: The configured payment gateway.
+    """
     return PaymentGateway(settings)
 
 
@@ -25,6 +34,18 @@ async def create_order(
     payload: OrderCreate,
     gateway: PaymentGateway = Depends(get_gateway),
 ) -> Order:
+    """
+    Create an order and charge its requested amount through the payment gateway.
+    
+    Parameters:
+        payload (OrderCreate): Order details, including customer email, amount, and currency.
+    
+    Returns:
+        Order: The created order with a paid or failed status.
+    
+    Raises:
+        HTTPException: With status code 502 when the payment gateway reports an error.
+    """
     order_id = str(uuid.uuid4())
     try:
         result = await gateway.charge(
@@ -53,6 +74,15 @@ async def create_order(
 
 @router.get("/{order_id}", response_model=Order)
 async def get_order(order_id: str) -> Order:
+    """
+    Retrieve an order by its identifier.
+    
+    Returns:
+        Order: The matching order.
+    
+    Raises:
+        HTTPException: If the order does not exist.
+    """
     order = _ORDERS.get(order_id)
     if order is None:
         raise HTTPException(status_code=404, detail="order not found")

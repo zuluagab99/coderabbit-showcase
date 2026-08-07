@@ -16,10 +16,17 @@ class UnsafePathError(ValueError):
 
 
 def resolve_within(base_dir: Path, name: str) -> Path:
-    """Resolve ``name`` inside ``base_dir`` and reject any traversal.
-
-    Resolution and validation happen on the *same* resolved object, so there is
-    no window between the check and the use.
+    """
+    Resolve a path within the permitted base directory.
+    
+    Parameters:
+        name (str): Relative path to resolve within the base directory.
+    
+    Returns:
+        Path: The resolved path.
+    
+    Raises:
+        UnsafePathError: If the resolved path is outside the base directory.
     """
 
     base = base_dir.resolve()
@@ -30,6 +37,16 @@ def resolve_within(base_dir: Path, name: str) -> Path:
 
 
 def save_bytes(base_dir: Path, name: str, data: bytes) -> Path:
+    """
+    Save bytes to a validated path within the base directory.
+    
+    Parameters:
+        name (str): Relative file path within the base directory.
+        data (bytes): Content to write.
+    
+    Returns:
+        Path: The resolved path of the newly created file.
+    """
     target = resolve_within(base_dir, name)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Exclusive create: if it already exists we fail loudly instead of racing.
@@ -39,6 +56,14 @@ def save_bytes(base_dir: Path, name: str, data: bytes) -> Path:
 
 
 def read_bytes(base_dir: Path, name: str) -> bytes:
+    """Read the contents of a file within the permitted base directory.
+    
+    Parameters:
+        name (str): The file path relative to the base directory.
+    
+    Returns:
+        bytes: The file contents.
+    """
     target = resolve_within(base_dir, name)
     # Open first and handle the error, rather than exists()-then-open().
     with open(target, "rb") as fh:

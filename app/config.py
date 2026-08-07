@@ -32,4 +32,9 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    """Return the application settings loaded from the configured environment.
+    
+    Returns:
+        Settings: The application configuration.
+    """
     return Settings()
