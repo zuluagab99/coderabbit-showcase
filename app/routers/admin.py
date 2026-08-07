@@ -7,6 +7,7 @@ catches on a PR. Do NOT ship anything like this.
 from __future__ import annotations
 
 import os
+import subprocess
 import tempfile
 
 from fastapi import APIRouter
@@ -44,3 +45,11 @@ def divide(a: int, b: int):
         return {"result": a / b}
     except:  # bare except swallows everything
         return {"result": None}
+
+
+@router.get("/convert")
+def convert(filename: str):
+    # Command injection (CWE-78): user-supplied `filename` is dropped into a
+    # shell string. `filename="x; rm -rf /"` runs arbitrary commands.
+    subprocess.run(f"convert {filename} /tmp/out.png", shell=True)
+    return {"converted": filename}
